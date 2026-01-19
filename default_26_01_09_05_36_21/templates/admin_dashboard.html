@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin Dashboard - LevelUp</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { background:#f4f6f9; font-family:"Segoe UI",sans-serif; }
+        body.dark-mode { background:#1e1b2f; color:#ddd; }
+
+        .sidebar {
+            height:100vh; background:#0d6efd; color:#fff;
+            padding:20px; position:fixed; width:240px;
+        }
+
+        .sidebar a {
+            display:block; color:#fff; padding:12px;
+            text-decoration:none; border-radius:6px;
+            margin-bottom:10px;
+        }
+
+        .sidebar a.active, .sidebar a:hover {
+            background:rgba(255,255,255,0.2);
+        }
+
+        .content { margin-left:260px; padding:25px; }
+
+        .card, .stat-card, .chart-card {
+            background:#fff; border-radius:12px;
+            padding:20px; box-shadow:0 4px 12px rgba(0,0,0,.08);
+        }
+
+        body.dark-mode .card,
+        body.dark-mode .stat-card,
+        body.dark-mode .chart-card {
+            background:#2e294e; color:#ddd;
+        }
+
+        .hidden { display:none; }
+        .table thead { background:#0d6efd; color:#fff; }
+
+        .dark-toggle {
+            position:fixed; top:15px; right:15px; z-index:1000;
+        }
+    </style>
+</head>
+
+<body>
+
+<button class="btn btn-secondary dark-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+<div class="sidebar">
+    <h4>LevelUp CRM</h4>
+    <a href="#" class="active" id="tabEnrollBtn"><i class="bi bi-person-plus"></i> Enroll Student</a>
+    <a href="#" id="tabDirectoryBtn"><i class="bi bi-people"></i> Student Directory</a>
+    <a href="/ai-chatbot"><i class="bi bi-robot"></i> AI Assistant</a>
+    <a href="/logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+</div>
+
+<div class="content">
+
+    <!-- STATS -->
+    <div class="row mb-4">
+        <div class="col-md-4"><div class="stat-card text-center"><h6>Total Students</h6><h2 id="totalStudents">0</h2></div></div>
+        <div class="col-md-4"><div class="stat-card text-center"><h6>Pending Payments</h6><h2 id="pendingPayments">0</h2></div></div>
+        <div class="col-md-4"><div class="stat-card text-center"><h6>Total Revenue</h6><h2>₹<span id="totalRevenue">0</span></h2></div></div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="row mb-4">
+        <div class="col-md-6"><div class="chart-card"><canvas id="barChart"></canvas></div></div>
+        <div class="col-md-6"><div class="chart-card"><canvas id="pieChart"></canvas></div></div>
+    </div>
+
+    <!-- ENROLL -->
+    <div id="enrollTab">
+        <div class="card">
+            <h5>Enroll New Student</h5>
+            <form id="enrollForm">
+                <div class="row">
+                    <div class="col-md-6 mb-2"><input name="full_name" class="form-control" placeholder="Full Name" required></div>
+                    <div class="col-md-6 mb-2"><input name="mobile_number" class="form-control" placeholder="Mobile Number" required></div>
+                    <div class="col-md-6 mb-2"><input name="college_name" class="form-control" placeholder="College"></div>
+                    <div class="col-md-6 mb-2"><input name="batch_number" class="form-control" placeholder="Batch"></div>
+                    <div class="col-md-6 mb-2"><input name="total_fee" type="number" class="form-control" placeholder="Total Fee"></div>
+                    <div class="col-md-6 mb-2"><input name="amount_paid" type="number" class="form-control" placeholder="Paid"></div>
+                </div>
+                <button class="btn btn-success mt-2">Enroll</button>
+            </form>
+            <div id="enrollMsg" class="mt-3"></div>
+        </div>
+    </div>
+
+    <!-- DIRECTORY -->
+    <div id="directoryTab" class="hidden">
+        <div class="card">
+            <h5>Student Directory</h5>
+            <input id="searchInput" class="form-control mb-3" placeholder="Search student">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Mobile</th>
+                        <th>College</th><th>Batch</th>
+                        <th>Total</th><th>Paid</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const enrollTab = document.getElementById('enrollTab');
+const directoryTab = document.getElementById('directoryTab');
+const enrollForm = document.getElementById('enrollForm');
+const studentTable = document.getElementById('studentTable');
+
+let barChart, pieChart;
+
+function toggleDarkMode(){ document.body.classList.toggle('dark-mode'); }
+
+document.getElementById('tabEnrollBtn').onclick = () => {
+    enrollTab.classList.remove('hidden');
+    directoryTab.classList.add('hidden');
+};
+
+document.getElementById('tabDirectoryBtn').onclick = () => {
+    directoryTab.classList.remove('hidden');
+    enrollTab.classList.add('hidden');
+    loadStudents();
+};
+
+enrollForm.onsubmit = async e => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/students',{method:'POST',body:new FormData(enrollForm)});
+    const data = await res.json();
+    enrollMsg.innerHTML = res.ok ? `✅ Enrolled (ID ${data.student_id})` : '❌ Error';
+    if(res.ok){ enrollForm.reset(); loadStats(); loadStudents(); }
+};
+
+async function loadStudents(){
+    const res = await fetch('/api/admin/students');
+    const data = await res.json();
+    studentTable.innerHTML='';
+    data.forEach(s=>{
+        studentTable.innerHTML += `
+        <tr>
+            <td>${s.student_id}</td>
+            <td>${s.full_name}</td>
+            <td>${s.mobile_number}</td>
+            <td>${s.college_name||''}</td>
+            <td>${s.batch_number||''}</td>
+            <td>₹${s.total_fee}</td>
+            <td>₹${s.amount_paid}</td>
+            <td>${s.payment_status}</td>
+        </tr>`;
+    });
+}
+
+async function loadStats(){
+    const s = await (await fetch('/api/admin/stats')).json();
+    totalStudents.innerText = s.total_students;
+    pendingPayments.innerText = s.pending_payments;
+    totalRevenue.innerText = s.total_revenue;
+
+    barChart?.destroy();
+    pieChart?.destroy();
+
+    barChart = new Chart(barChartCtx={getContext:()=>document.getElementById('barChart').getContext('2d')}.getContext(),{
+        type:'bar',
+        data:{labels:['Students','Pending'],datasets:[{data:[s.total_students,s.pending_payments]}]}
+    });
+
+    pieChart = new Chart(pieChartCtx={getContext:()=>document.getElementById('pieChart').getContext('2d')}.getContext(),{
+        type:'pie',
+        data:{labels:['Paid','Due'],datasets:[{data:[s.total_students-s.pending_payments,s.pending_payments]}]}
+    });
+}
+
+loadStats();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LevelUp AI Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #0d6efd, #6610f2);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ai-container {
+            width: 90%;
+            max-width: 900px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,.2);
+            display: flex;
+            overflow: hidden;
+        }
+
+        .ai-left {
+            width: 35%;
+            background: #f4f6f9;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .ai-left img {
+            width: 100%;
+            max-width: 220px;
+        }
+
+        .ai-left h3 {
+            margin-top: 20px;
+            color: #0d6efd;
+        }
+
+        .ai-right {
+            width: 65%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #chatbox {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .msg-user {
+            text-align: right;
+            margin-bottom: 10px;
+        }
+
+        .msg-bot {
+            text-align: left;
+            margin-bottom: 10px;
+            color: #0d6efd;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #0d6efd;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .ai-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #0d6efd, #6610f2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="ai-container">
+
+    <!-- LEFT AI IMAGE PANEL -->
+    <div class="ai-left">
+        <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png">
+        <h3>LevelUp AI</h3>
+        <p>Admin & Mentor Assistant</p>
+        <small>Ask about students, payments & batches</small>
+    </div>
+
+    <!-- RIGHT CHAT PANEL -->
+    <div class="ai-right">
+        <div id="chatbox"></div>
+
+        <div class="input-area">
+            <input type="text" id="msg" placeholder="Ask something..." />
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function sendMessage() {
+    let input = document.getElementById("msg");
+    let message = input.value;
+    if (!message) return;
+
+    let chatbox = document.getElementById("chatbox");
+
+    chatbox.innerHTML += `<div class="msg-user"><b>You:</b> ${message}</div>`;
+
+    fetch("/chatbot", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ message })
+    })
+    .then(res => res.json())
+    .then(data => {
+        chatbox.innerHTML += `<div class="msg-bot"><b>AI:</b> ${data.reply}</div>`;
+        chatbox.scrollTop = chatbox.scrollHeight;
+    });
+
+    input.value = "";
+}
+</script>
+
+</body>
+</html>

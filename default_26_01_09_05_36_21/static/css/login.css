@@ -1,0 +1,118 @@
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Background: Black + Light Purple */
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0b0b0f, #2b124c, #3a1c71);
+    background-size: 300% 300%;
+    animation: bgMove 10s ease infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* Background animation */
+@keyframes bgMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Container */
+.login-container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Glass Card */
+.login-card {
+    width: 380px;
+    padding: 40px 30px;
+    background: rgba(20, 20, 30, 0.65);
+    border-radius: 18px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    color: #fff;
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+/* Headings */
+.login-card h2 {
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #e9d5ff;
+}
+
+.login-card p {
+    color: rgba(233, 213, 255, 0.75);
+}
+
+/* Inputs */
+.login-card .form-control {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: #fff;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.login-card .form-control::placeholder {
+    color: rgba(233, 213, 255, 0.6);
+}
+
+.login-card .form-control:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.6);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Login Button */
+.login-btn {
+    background: linear-gradient(135deg, #a855f7, #7c3aed);
+    border: none;
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    color: #fff;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 12px 25px rgba(168, 85, 247, 0.45);
+}
+
+/* Alert */
+.alert {
+    background: rgba(220, 38, 38, 0.9);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+}
+
+/* Footer */
+.login-card .small {
+    color: rgba(233, 213, 255, 0.6);
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

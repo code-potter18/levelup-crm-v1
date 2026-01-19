@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Details - LevelUp</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="navbar">
+        <h1>Student Details</h1>
+        <button class="btn btn-danger" onclick="window.location.href='/mentor/dashboard'">Back to Dashboard</button>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>{{ student['full_name'] }}</h2>
+            <p><strong>Email / Mobile:</strong> {{ student['mobile_number'] }}</p>
+            <p><strong>College:</strong> {{ student['college_name'] }}</p>
+            <p><strong>Batch:</strong> {{ student['batch_number'] }}</p>
+            <p><strong>Total Fee:</strong> {{ student['total_fee'] }}</p>
+            <p><strong>Amount Paid:</strong> {{ student['amount_paid'] }}</p>
+            <p><strong>Payment Status:</strong> {{ student['payment_status'] }}</p>
+        </div>
+    </div>
+</body>
+</html>
